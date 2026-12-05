@@ -1,0 +1,8 @@
+{
+  "name": "kessel",
+  "version": "0.3.0",
+  "description": "A software factory for coding agents. A ticket goes in, a merge-ready draft merge request comes out, a person merges. Code owns the state, the gates and every push.",
+  "author": { "name": "tommy" },
+  "license": "MIT",
+  "keywords": ["factory", "sdlc", "gates", "worktrees", "subagents"]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "kessel's hooks, for Claude Code and GitHub Copilot alike. The guard keeps kessel's agents from pushing or writing to GitLab or GitHub; the session hook says where the kessel CLI is.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session.mjs\"", "timeout": 10 }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs\"", "timeout": 10 }]
+      }
+    ]
+  }
+}

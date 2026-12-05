@@ -1,0 +1,11 @@
+{
+  "name": "kessel",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "A software factory for coding agents. A ticket goes in, a merge-ready draft PR comes out, a person merges.",
+  "bin": { "kessel": "bin/kessel.mjs" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

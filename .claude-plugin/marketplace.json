@@ -1,0 +1,12 @@
+{
+  "name": "kessel",
+  "owner": { "name": "tommy" },
+  "plugins": [
+    {
+      "name": "kessel",
+      "source": "./",
+      "description": "A ticket goes in, a merge-ready draft merge request comes out, a person merges.",
+      "version": "0.3.0"
+    }
+  ]
+}

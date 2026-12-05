@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kessel runs</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --ink: #1b1b1f; --muted: #6b6b73; --line: #e3e3e0;
+    --ok: #1f7a4d; --warn: #9a6200; --bad: #b3261e; --run: #2457c5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111114; --card: #1a1a1f; --ink: #ececf0; --muted: #9a9aa5; --line: #2a2a31;
+      --ok: #4cc38a; --warn: #e0a84a; --bad: #f2786d; --run: #7ea2ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .id { font: 12px ui-monospace, monospace; color: var(--muted); }
+  .title { font-weight: 600; margin: 2px 0 10px; }
+  .chip { font: 12px ui-monospace, monospace; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .run { color: var(--run); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 10px; font-size: 13px; }
+  dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+  a { color: var(--run); }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  ol { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kessel runs</h1>
+  <p class="sub" id="sub"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+  const runs = __KESSEL_DATA__;
+  const repo = '__KESSEL_REPO__';
+  const tone = (s) => ['merge-ready', 'merged'].includes(s) ? 'ok'
+    : ['needs-human', 'needs-info', 'blocked'].includes(s) ? 'warn'
+    : s === 'rejected' ? 'bad' : 'run';
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('sub').textContent =
+    `${repo}: ${runs.length} run${runs.length === 1 ? '' : 's'}. Regenerate with \`kessel dashboard\`.`;
+  const grid = document.getElementById('grid');
+  if (!runs.length) grid.innerHTML = '<p class="empty">No runs yet.</p>';
+  for (const r of runs) {
+    const pr = r.pr !== '-' ? r.pr.split(' ').map((u) => `<a href="${esc(u)}">${esc(u.replace(/^https?:\/\/[^/]+\//, ''))}</a>`).join('<br>') : '-';
+    const ticket = r.ticket.url ? `<a href="${esc(r.ticket.url)}">${esc(r.ticket.ref)}</a>` : esc(r.ticket.ref);
+    const checks = r.human_checks.length ? `<dt>Human</dt><dd>${r.human_checks.map(esc).join('<br>')}</dd>` : '';
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.innerHTML = `
+      <div class="top"><span class="id">${esc(r.id)}</span><span class="chip ${tone(r.stage)}">${esc(r.stage)}</span></div>
+      <div class="title">${esc(r.title)}</div>
+      <dl>
+        <dt>Ticket</dt><dd>${ticket}</dd>
+        <dt>Parsec</dt><dd>${esc(r.parsec)}</dd>
+        <dt>Lane</dt><dd>${esc(r.lane)}${r.lenses.length ? `, review: ${esc(r.lenses.join(', '))}` : ''}</dd>
+        <dt>Merge request</dt><dd>${pr}</dd>
+        <dt>Cost</dt><dd>${r.cost == null ? '-' : '$' + r.cost.toFixed(2)}</dd>
+        <dt>Updated</dt><dd>${esc(r.updated)} ago</dd>
+        ${checks}
+      </dl>
+      <details><summary>${esc(r.note)}</summary><ol>${r.history.map((h) =>
+        `<li>${esc(h.at.slice(5, 16).replace('T', ' '))} ${esc(h.from ?? 'start')} → ${esc(h.to)}: ${esc(h.note)}</li>`).join('')}</ol></details>`;
+    grid.appendChild(el);
+  }
+</script>
+</body>
+</html>
